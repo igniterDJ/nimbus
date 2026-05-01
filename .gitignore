@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venu/
+venv/
+env/
+dist/
+build/
+*.whl
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+
+# Local Claude Code state
+.claude/
+CLAUDE.md
+
+# Local secrets — never commit
+.env
+*.key
+nvapi-*.txt

@@ -1,0 +1,349 @@
+<!doctype html>
+<!--
+  NIMBUS v2 — Mission-control instrument panel.
+  Setup + Chat. Deep graphite, hairline grid, signal-cyan reserved for live
+  data. Space Grotesk + Inter Tight + JetBrains Mono. Markup here; styles in
+  styles/*.css; behavior in js/*.js.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nimbus · Chat</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23ffffff'/><rect x='6' y='6' width='20' height='20' fill='none' stroke='%230aa899' stroke-width='1.5'/><text x='50%25' y='68%25' font-family='JetBrains Mono,monospace' font-size='14' font-weight='600' text-anchor='middle' fill='%230aa899'>M</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/setup.css">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/composer.css">
+<link rel="stylesheet" href="styles/sysprompt.css">
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"
+        integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"
+        integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a"
+        crossorigin="anonymous"></script>
+<script type="module">
+  // pdf.js for client-side PDF text extraction. Loaded as ESM so the library
+  // can register its own worker. Exposed on window so the rest of the app
+  // (which is plain script) can reach it.
+  import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs";
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs";
+  window.pdfjsLib = pdfjsLib;
+</script>
+</head>
+<body>
+
+<!-- ─────────── SETUP ─────────── -->
+<main id="setup" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+  <section class="console">
+    <div class="crosshairs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="chrome">
+      <div class="lhs">
+        <span class="lights" aria-hidden="true"><i class="live"></i><i></i><i></i></span>
+        <span class="path">SYS / <b>SESSION.BOOTSTRAP</b></span>
+      </div>
+      <span class="ts">REV 0.1 · LOCAL · <span style="color:var(--cyan)">●</span> ONLINE</span>
+    </div>
+
+    <header class="head">
+      <div>
+        <h1 id="setup-title" class="wordmark">
+          <span class="glyph">M</span><span>nimbus</span>
+        </h1>
+        <p class="tagline">A local, no-build chat console that streams from the <em>NVIDIA NIM</em> endpoint via a single-file Python proxy. Configure once, then talk.</p>
+      </div>
+      <div class="meta-stack">
+        <div class="row"><span>Build</span><b>0.2.0</b></div>
+        <div class="row"><span>Runtime</span><b>file://</b></div>
+        <div class="row"><span class="pill"><span class="dot"></span>Local · No Telemetry</span></div>
+      </div>
+    </header>
+
+    <div class="form">
+
+      <div class="field">
+        <div class="label">
+          <span class="seg">SYS.0x01</span>
+          <span class="name">/ Upstream Provider</span>
+        </div>
+        <div class="upstream-row">
+          <select id="upstream-preset" class="input upstream-preset">
+            <option value="nvidia">NVIDIA NIM</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="xai">xAI Grok</option>
+            <option value="together">Together</option>
+            <option value="fireworks">Fireworks</option>
+            <option value="ollama">Ollama (local)</option>
+            <option value="custom">Custom…</option>
+          </select>
+          <input id="upstream-url" class="input upstream-url" type="text" placeholder="https://api.example.com" spellcheck="false">
+        </div>
+        <p class="hint">Any OpenAI-compatible <code>/v1/chat/completions</code> endpoint works. Pick a preset or paste a custom base URL — the proxy forwards there over HTTPS.</p>
+      </div>
+
+      <div class="field">
+        <div class="label">
+          <span class="seg">SYS.0x02</span>
+          <span class="name">/ Api Key</span>
+          <span class="req">Required</span>
+        </div>
+        <input id="api-key" class="input" type="password" placeholder="nvapi-…" autocomplete="off" spellcheck="false">
+        <p class="hint">Saved to <code>localStorage</code> on this device — persists across tabs and restarts. Never sent off-device. Use <em>Reset</em> below to clear.</p>
+      </div>
+
+      <div class="field">
+        <div class="label">
+          <span class="seg">SYS.0x03</span>
+          <span class="name">/ Default Model</span>
+        </div>
+        <div class="combo" data-combo>
+          <button id="model-select" class="combo-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="picked-value placeholder">Select a model, or type a custom id…</span>
+            <span class="combo-caret">browse</span>
+          </button>
+          <div class="combo-panel" role="listbox">
+            <div class="combo-search">
+              <input class="combo-search-input" type="text" placeholder="Search models, or type a custom id…" autocomplete="off" spellcheck="false">
+              <span class="combo-count"></span>
+            </div>
+            <div class="combo-list"></div>
+          </div>
+        </div>
+        <p class="hint"><span id="modelcount-1">~150</span> catalog ids in <code>publisher/model</code> form. Type freely — unmatched text appears as <code>+ Use custom: …</code> at the top.</p>
+      </div>
+
+      <div class="field">
+        <div class="label">
+          <span class="seg">SYS.0x04</span>
+          <span class="name">/ Proxy URL</span>
+        </div>
+        <input id="proxy-url" class="input" type="text" value="http://localhost:8000" spellcheck="false">
+        <p class="hint">Defaults to the page origin when launched via <code>python3 proxy.py</code>. Override only if you're running the proxy on a different host or port.</p>
+      </div>
+
+      <div class="field">
+        <div class="label">
+          <span class="seg">SYS.0x05</span>
+          <span class="name">/ Credentials Vault</span>
+          <span class="req">Multi-provider</span>
+        </div>
+        <div id="vault-list"></div>
+        <div class="vault-add-row">
+          <select id="vault-add-provider" class="input vault-add-provider"></select>
+          <input id="vault-add-key" class="input vault-add-key" type="password" placeholder="API key for the selected provider" autocomplete="off" spellcheck="false">
+          <button id="vault-add-btn" type="button" class="btn ghost"><span>+ Add</span></button>
+        </div>
+        <p class="hint">Each provider gets its own key. Required for <em>Debate mode</em> when models live behind different providers (e.g. NVIDIA vs Gemini). Stored in <code>localStorage</code>; never sent off-device.</p>
+      </div>
+    </div>
+
+    <footer class="actions">
+      <span class="foot-note">
+        <span class="pill"><span class="dot"></span>local</span>
+        <span>no telemetry · no logs</span>
+      </span>
+      <div class="btn-row">
+        <button id="setup-reset"  class="btn ghost" type="button"><span>Reset</span></button>
+        <button id="setup-cancel" class="btn ghost" type="button" hidden><span>Cancel</span><span class="kbd">ESC</span></button>
+        <button id="setup-start"  class="btn primary" type="button"><span>Initialize</span><span class="kbd">↵</span></button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<!-- ─────────── APP ─────────── -->
+<div class="app" id="app" hidden>
+
+  <aside id="sidebar" aria-label="Conversations">
+    <div class="brand">
+      <div class="word">
+        <span class="glyph">M</span><span>nimbus</span>
+      </div>
+      <div class="build">v0.2</div>
+    </div>
+
+    <button id="new-chat" type="button"><span>+ New Chat</span> <span class="kbd">⌘N</span></button>
+
+    <div id="chats" role="list"></div>
+
+    <div class="status" aria-label="Connection status">
+      <div class="kvline">
+        <span class="k">Proxy</span>
+        <span class="v"><span id="proxy-dot"></span><span id="proxy-status">…</span></span>
+      </div>
+      <div class="kvline">
+        <span class="k">Key</span>
+        <span class="v" id="key-status">—</span>
+      </div>
+      <a id="settings-link">Settings &amp; key</a>
+    </div>
+  </aside>
+
+  <section id="main">
+
+    <div id="topbar">
+      <div class="tb-seg" id="topbar-model-seg">
+        <span class="tb-label"><span class="seg">SYS.0x02</span> / Model</span>
+        <div class="combo combo-flat" data-combo>
+          <button id="chat-model" class="combo-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="picked-value placeholder">click to choose…</span>
+          </button>
+          <div class="combo-panel" role="listbox">
+            <div class="combo-search">
+              <input class="combo-search-input" type="text" placeholder="Search models, or type a custom id…" autocomplete="off" spellcheck="false">
+              <span class="combo-count"></span>
+            </div>
+            <div class="combo-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tb-seg" style="justify-content:flex-end;"></div>
+
+      <div class="tb-seg">
+        <span id="msg-count"><b>00</b> messages</span>
+      </div>
+      <div class="tb-seg">
+        <span id="endpoint-label"><span class="glyph"></span>localhost:8000 <span class="arrow">→</span> integrate.api.nvidia.com</span>
+      </div>
+      <div class="tb-seg tb-export" aria-label="Export conversation">
+        <button id="export-md-btn" type="button" title="Export this conversation as Markdown">↓ MD</button>
+        <button id="export-json-btn" type="button" title="Export this conversation as JSON">↓ JSON</button>
+      </div>
+      <div class="tb-seg">
+        <button id="debate-topbar-btn" class="tb-settings" type="button" title="Multi-model debate mode"><span>⚔ Debate</span></button>
+      </div>
+      <div class="tb-seg">
+        <button id="sysprompt-topbar-btn" class="tb-settings" type="button" title="Edit system prompt"><span>+ Sys</span></button>
+      </div>
+      <div class="tb-seg">
+        <button id="settings-btn" class="tb-settings" type="button" aria-label="Settings"><span>Settings</span><span class="kbd">⌘,</span></button>
+      </div>
+    </div>
+
+    <div id="debate-bar" hidden>
+      <span><span class="seg">⚔</span> · Debate</span>
+      <span class="preview empty" id="debate-preview">Off — single model</span>
+      <button class="edit-btn" id="debate-edit-btn" type="button">Configure</button>
+    </div>
+    <div id="debate-edit" hidden>
+      <div class="row">
+        <span class="label"><span class="seg">SYS.0x06</span> / Debate · pick 2 or 3 models</span>
+        <span class="label" id="debate-count">0 selected</span>
+      </div>
+      <div class="debate-pickers" id="debate-pickers"></div>
+      <div class="row">
+        <span class="label" style="color:var(--text-4)">Round 1: each proposes. Round 2: each critiques others. Final: a synthesized verdict accepted by all.</span>
+        <div class="actions">
+          <button id="debate-off" type="button">Turn Off</button>
+          <button id="debate-cancel" type="button">Cancel</button>
+          <button id="debate-save" class="primary" type="button">Enable</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sysprompt-bar" hidden>
+      <span><span class="seg">SYS</span> · System</span>
+      <span class="preview empty" id="sysprompt-preview">No system prompt — model uses provider defaults</span>
+      <button class="edit-btn" id="sysprompt-edit-btn" type="button">Edit</button>
+    </div>
+    <div id="sysprompt-edit" hidden>
+      <div class="row">
+        <span class="label"><span class="seg">SYS.0x05</span> / System Prompt · per chat</span>
+        <span class="label" id="sysprompt-charcount">0 chars</span>
+      </div>
+      <textarea id="sysprompt-text" placeholder="e.g. You are a senior staff engineer. Answer concisely and prefer concrete code over prose."></textarea>
+      <div class="row">
+        <span class="label" style="color:var(--text-4)">Saved with this chat — applied as the first message of every request.</span>
+        <div class="actions">
+          <button id="sysprompt-clear" type="button">Clear</button>
+          <button id="sysprompt-cancel" type="button">Cancel</button>
+          <button id="sysprompt-save" class="primary" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="messages-wrap">
+      <div id="messages"></div>
+    </div>
+
+    <div id="composer-wrap">
+      <div id="attach-strip" hidden></div>
+      <form id="composer" onsubmit="return false;" autocomplete="off">
+        <span class="glyph" aria-hidden="true">›</span>
+        <textarea id="input" rows="1" placeholder="Send a message…"></textarea>
+        <div class="actions">
+          <input id="attach-input" type="file" multiple
+                 accept=".txt,.md,.markdown,.json,.csv,.tsv,.log,.py,.js,.ts,.html,.css,.yml,.yaml,.toml,.ini,.sh,.c,.h,.cpp,.go,.rs,.java,.pdf,text/*,application/pdf" hidden>
+          <button id="attach-btn" class="cbtn icon-btn" type="button" title="Attach text or PDF files" aria-label="Attach files">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <button id="mic-btn" class="cbtn icon-btn" type="button" title="Dictate (voice input)" aria-label="Voice input" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+          <button id="stop-btn" class="cbtn" type="button" hidden>■ Stop</button>
+          <button id="send-btn" class="cbtn" type="submit">Send</button>
+        </div>
+      </form>
+      <div id="composer-meta">
+        <span><kbd>Enter</kbd> Send &nbsp;·&nbsp; <kbd>Shift</kbd>+<kbd>Enter</kbd> Newline &nbsp;·&nbsp; drop or attach <kbd>.txt</kbd>/<kbd>.pdf</kbd></span>
+        <span id="hint-right">Streaming · <b>NIM</b> via localhost:8000</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="search-palette" aria-label="Search chats">
+  <div class="sp-head">
+    <span class="sp-glyph">⌕</span>
+    <input id="sp-input" type="text" placeholder="Search chats and messages…" autocomplete="off" spellcheck="false">
+    <span class="sp-kbd">esc</span>
+  </div>
+  <div id="sp-results" role="listbox"></div>
+  <div class="sp-foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>↵</kbd> open · <kbd>esc</kbd> close</span>
+    <span id="sp-count"></span>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="drop-veil" hidden aria-hidden="true">
+  <div class="drop-card">
+    <div class="drop-glyph">⤓</div>
+    <div class="drop-title">Drop to attach</div>
+    <div class="drop-sub">Text files and PDFs · 1 MB max each</div>
+  </div>
+</div>
+
+<!-- App scripts. Order matters — each file's top-level code may bind
+     listeners or read globals defined in earlier files. boot.js runs last. -->
+<script src="js/models.js"></script>
+<script src="js/state.js"></script>
+<script src="js/combobox.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/credentials.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/chats.js"></script>
+<script src="js/attachments.js"></script>
+<script src="js/render.js"></script>
+<script src="js/stream.js"></script>
+<script src="js/composer.js"></script>
+<script src="js/message-actions.js"></script>
+<script src="js/debate.js"></script>
+<script src="js/export.js"></script>
+<script src="js/search.js"></script>
+<script src="js/proxy-status.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="ui-monospace, Menlo, monospace" role="img" aria-label="Nimbus chat console screenshot">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f6fa"/>
+      <stop offset="100%" stop-color="#eaeef4"/>
+    </linearGradient>
+    <linearGradient id="cyanGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0aa899" stop-opacity=".10"/>
+      <stop offset="100%" stop-color="#0aa899" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#0d1320" stroke-opacity=".045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <rect width="1200" height="720" fill="url(#grid)"/>
+  <rect width="1200" height="280" fill="url(#cyanGlow)"/>
+
+  <!-- window chrome -->
+  <rect x="40" y="40" width="1120" height="640" rx="8" fill="#ffffff" stroke="#d8dee7"/>
+  <rect x="40" y="40" width="1120" height="36" rx="8" fill="#eaeef4"/>
+  <circle cx="64"  cy="58" r="6" fill="#d8dee7"/>
+  <circle cx="84"  cy="58" r="6" fill="#d8dee7"/>
+  <circle cx="104" cy="58" r="6" fill="#0aa899"/>
+  <text x="600" y="63" font-size="11" fill="#5d6a7d" text-anchor="middle" letter-spacing="2">NIMBUS · LOCAL · ONLINE</text>
+
+  <!-- sidebar -->
+  <rect x="40" y="76" width="240" height="604" fill="#f7f9fc" stroke="#d8dee7"/>
+  <text x="64" y="118" font-size="22" font-family="Space Grotesk, sans-serif" font-weight="600" fill="#0d1320">nimbus</text>
+  <rect x="60" y="138" width="14" height="14" stroke="#0aa899" fill="none"/>
+  <text x="80" y="150" font-size="10" fill="#0aa899" letter-spacing="2">v0.2 · LOCAL</text>
+
+  <rect x="60" y="172" width="200" height="32" fill="#ffffff" stroke="#0aa899"/>
+  <text x="76" y="192" font-size="11" fill="#0aa899" letter-spacing="2">+ NEW CHAT  ⌘N</text>
+
+  <text x="60" y="232" font-size="9" fill="#8b96a8" letter-spacing="3">PINNED</text>
+  <rect x="60" y="244" width="200" height="36" fill="#f4f6fa" stroke="#d8dee7"/>
+  <text x="76" y="266" font-size="11" fill="#0d1320">SSE proxy back-pressure</text>
+
+  <text x="60" y="306" font-size="9" fill="#8b96a8" letter-spacing="3">TODAY</text>
+  <rect x="60" y="318" width="200" height="36" fill="#ffffff" stroke="#d8dee7"/>
+  <text x="76" y="340" font-size="11" fill="#0d1320">Vector index tradeoffs</text>
+  <rect x="60" y="358" width="200" height="36" fill="#ffffff" stroke="#d8dee7"/>
+  <text x="76" y="380" font-size="11" fill="#0d1320">Transformer attention ex…</text>
+  <rect x="60" y="398" width="200" height="36" fill="#ffffff" stroke="#d8dee7"/>
+  <text x="76" y="420" font-size="11" fill="#0d1320">Streaming RFC outline</text>
+
+  <!-- status -->
+  <rect x="60" y="600" width="200" height="60" fill="#f4f6fa" stroke="#d8dee7"/>
+  <text x="76" y="620" font-size="9" fill="#8b96a8" letter-spacing="2">PROXY</text>
+  <circle cx="220" cy="617" r="4" fill="#2ea84a"/>
+  <text x="232" y="621" font-size="10" fill="#0d1320" text-anchor="end">online</text>
+  <text x="76" y="640" font-size="9" fill="#8b96a8" letter-spacing="2">KEY</text>
+  <text x="232" y="641" font-size="10" fill="#0aa899" text-anchor="end">nvapi-…d2k7</text>
+
+  <!-- topbar -->
+  <rect x="280" y="76" width="880" height="52" fill="#eaeef4" stroke="#d8dee7"/>
+  <text x="304" y="98" font-size="9" fill="#0aa899" letter-spacing="3">SYS.0x02 / MODEL</text>
+  <rect x="304" y="104" width="280" height="20" fill="#ffffff" stroke="#d8dee7"/>
+  <text x="316" y="118" font-size="11" fill="#0d1320">nvidia / llama-3.3-nemotron-super-49b-v1</text>
+  <text x="900" y="108" font-size="10" fill="#0aa899" letter-spacing="2">06 MESSAGES</text>
+  <text x="900" y="122" font-size="10" fill="#5d6a7d" letter-spacing="2">localhost:8000 → integrate.api.nvidia.com</text>
+
+  <!-- messages -->
+  <rect x="280" y="128" width="880" height="478" fill="#ffffff"/>
+
+  <!-- user message -->
+  <text x="316" y="170" font-size="10" fill="#0aa899" letter-spacing="2">[USR 01] You · 14:23:08</text>
+  <line x1="316" y1="178" x2="1124" y2="178" stroke="#cdd5e0"/>
+  <text x="316" y="200" font-size="13" fill="#0d1320">Explain transformer attention with a tiny worked example.</text>
+
+  <!-- assistant message -->
+  <text x="316" y="244" font-size="10" fill="#0aa899" letter-spacing="2">[AST 02] nvidia/llama-3.3-nemotron-super-49b-v1 · 14:23:09</text>
+  <line x1="316" y1="252" x2="1124" y2="252" stroke="#d8dee7"/>
+
+  <!-- reasoning pane (collapsed style) -->
+  <rect x="316" y="262" width="808" height="28" fill="#f7f9fc" stroke="#0aa899" stroke-dasharray="3 3"/>
+  <text x="328" y="280" font-size="10" fill="#0aa899" letter-spacing="2">▾ THINKING · 412 tokens</text>
+
+  <text x="316" y="316" font-size="13" fill="#0d1320">Attention computes a weighted average of value vectors, where the</text>
+  <text x="316" y="334" font-size="13" fill="#0d1320">weights come from a softmax over query·key dot products.</text>
+
+  <!-- code block -->
+  <rect x="316" y="356" width="808" height="180" fill="#eaeef4" stroke="#d8dee7"/>
+  <rect x="316" y="356" width="808" height="22" fill="#ffffff" stroke="#d8dee7"/>
+  <text x="328" y="371" font-size="9" fill="#5d6a7d" letter-spacing="2">PYTHON</text>
+  <text x="1108" y="371" font-size="9" fill="#5d6a7d" text-anchor="end" letter-spacing="2">COPY</text>
+  <g font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0d1320">
+    <text x="332" y="396">Q = x @ W_q                       <tspan fill="#5d6a7d"># queries</tspan></text>
+    <text x="332" y="416">K = x @ W_k                       <tspan fill="#5d6a7d"># keys</tspan></text>
+    <text x="332" y="436">V = x @ W_v                       <tspan fill="#5d6a7d"># values</tspan></text>
+    <text x="332" y="456">scores = (Q @ K.T) / sqrt(d_k)</text>
+    <text x="332" y="476"><tspan fill="#0aa899">attn   = softmax(scores)</tspan></text>
+    <text x="332" y="496">out    = attn @ V</text>
+  </g>
+
+  <text x="316" y="558" font-size="13" fill="#0d1320">For a 3-token input <tspan font-family="JetBrains Mono, monospace" fill="#0aa899">"the cat sat"</tspan>, each row of <tspan font-family="JetBrains Mono, monospace" fill="#0aa899">attn</tspan> sums to 1…<tspan fill="#0aa899">▍</tspan></text>
+
+  <!-- composer -->
+  <rect x="280" y="606" width="880" height="74" fill="#f4f6fa" stroke="#d8dee7"/>
+  <rect x="304" y="622" width="832" height="42" fill="#ffffff" stroke="#0aa899"/>
+  <text x="316" y="648" font-size="13" fill="#5d6a7d">›  Send a message…</text>
+  <rect x="1064" y="630" width="60" height="26" fill="#0aa899"/>
+  <text x="1094" y="648" font-size="11" fill="#ffffff" text-anchor="middle" letter-spacing="2">SEND</text>
+</svg>

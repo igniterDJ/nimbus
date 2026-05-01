@@ -1,0 +1,219 @@
+/* COMPOSER */
+#composer-wrap{
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
+  padding: 14px 28px 12px;
+}
+#composer{
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 12px;
+  align-items: end;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  padding: 10px 12px;
+  transition: border-color .15s ease;
+}
+#composer:focus-within{ border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan-dim); }
+#composer .glyph{
+  font-family: var(--mono);
+  color: var(--cyan);
+  font-size: 16px;
+  line-height: 1;
+  padding-bottom: 8px;
+  user-select: none;
+}
+#input{
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--text);
+  padding: 4px 0;
+  min-height: 26px;
+  max-height: 240px;
+  line-height: 1.5;
+  overflow-y: auto;
+}
+#input::placeholder{ color: var(--text-4); }
+#composer .actions{ display: flex; align-items: center; gap: 6px; }
+/* Slightly tighter spacing between the two icon buttons (attach + mic),
+   then a hairline divider + larger gap before Send/Stop, so the eye reads
+   "input tools  |  primary action" instead of one congested row. */
+#composer .actions #mic-btn{ margin-right: 10px; position: relative; }
+#composer .actions #mic-btn::after{
+  content: ""; position: absolute; right: -6px; top: 18%; bottom: 18%;
+  width: 1px; background: var(--line);
+}
+.cbtn{
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.cbtn:hover{ color: var(--text); border-color: var(--text-3); }
+#send-btn{
+  background: var(--cyan); color: #ffffff; border-color: var(--cyan);
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+#send-btn::after{ content:"→"; font-family: var(--disp); font-size: 13px; letter-spacing: 0; }
+#send-btn:hover{ background: var(--cyan-2); border-color: var(--cyan-2); }
+#stop-btn{ background: transparent; color: var(--red); border-color: rgba(255,107,107,.4); }
+#stop-btn:hover{ background: rgba(255,107,107,.08); border-color: var(--red); }
+
+.icon-btn{
+  padding: 0 10px; min-width: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-3);
+}
+.icon-btn:hover{ color: var(--cyan); border-color: var(--cyan); }
+.icon-btn[disabled]{ opacity: .4; cursor: not-allowed; }
+
+#mic-btn.listening{
+  color: var(--red);
+  border-color: var(--red);
+  background: rgba(217,67,67,0.08);
+}
+#mic-btn.listening svg{ animation: mic-pulse 1.2s ease-in-out infinite; }
+@keyframes mic-pulse{
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: .55; transform: scale(.92); }
+}
+
+#attach-strip{
+  max-width: 860px;
+  margin: 0 auto 8px;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.attach-chip{
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 6px 4px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-2);
+  max-width: 320px;
+}
+.attach-chip .name{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-chip .size{ color: var(--text-4); }
+.attach-chip .x{
+  border: 0; background: transparent; color: var(--text-4);
+  cursor: pointer; padding: 0 4px; font-size: 14px; line-height: 1;
+}
+.attach-chip .x:hover{ color: var(--red); }
+.attach-chip.err{ border-color: rgba(255,107,107,.5); color: var(--red); }
+.attach-chip.loading .name::after{
+  content: " · reading…"; color: var(--text-4);
+}
+
+#composer.dropping{
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan-dim), 0 0 0 4px var(--cyan-dim);
+}
+
+/* Full-viewport drop target — engaged whenever the user drags files
+   anywhere over the window. Pointer-events:none so it doesn't intercept
+   clicks; drag events fire on window regardless. */
+#drop-veil{
+  position: fixed; inset: 0; z-index: 9999;
+  pointer-events: none;
+  background: rgba(13,19,32,0.45);
+  backdrop-filter: blur(2px);
+  display: grid; place-items: center;
+  animation: fade .15s both;
+}
+#drop-veil .drop-card{
+  padding: 32px 56px;
+  background: var(--surface);
+  border: 1.5px dashed var(--cyan);
+  box-shadow: 0 24px 80px -20px rgba(0,0,0,.4);
+  text-align: center;
+  font-family: var(--mono);
+  color: var(--text);
+}
+#drop-veil .drop-glyph{
+  font-size: 36px; color: var(--cyan); line-height: 1;
+  margin-bottom: 12px;
+}
+#drop-veil .drop-title{
+  font-family: var(--disp);
+  font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+#drop-veil .drop-sub{
+  font-size: 11px; color: var(--text-3); letter-spacing: .12em; text-transform: uppercase;
+}
+
+/* Inline strip that appears INSIDE rendered user messages to show what was attached. */
+.msg .attached{
+  margin: 0 0 10px;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.msg .attached .chip{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+#composer-meta{
+  max-width: 860px;
+  margin: 8px auto 0;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+#composer-meta kbd{
+  font-family: var(--mono); font-size: 9.5px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  padding: 1px 6px; margin: 0 2px;
+  letter-spacing: .12em;
+  color: var(--text-2);
+}
+#hint-right b{ color: var(--cyan); font-weight: 500; }
+
+/* TOAST */
+#toast{
+  position: fixed;
+  bottom: 22px; left: 22px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 12px 16px 12px 36px;
+  border: 1px solid var(--line-2);
+  border-left: 2px solid var(--cyan);
+  box-shadow: 0 22px 40px -22px rgba(0,0,0,.7);
+  z-index: 60;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+#toast.show{ opacity: 1; transform: translateY(0); }
+#toast::before{
+  content:"●";
+  position:absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--cyan); font-size: 10px;
+}
